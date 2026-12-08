@@ -1,0 +1,19 @@
+name: IceBosses
+version: 1.0.0
+main: pluginsfix.icebosses.IceBosses
+api-version: '1.21'
+author: pluginsfix
+folia-supported: true
+description: IceBosses boss system with custom abilities, bossbars, and spawn points
+
+commands:
+  icebosses:
+    description: Manage IceBosses bosses and spawn points
+    usage: /icebosses <help|spawn|setspawn|delspawn|list|kill|tp|reload>
+    aliases: [ib, boss]
+    permission: icebosses.admin
+
+permissions:
+  icebosses.admin:
+    description: Full access to IceBosses commands
+    default: op

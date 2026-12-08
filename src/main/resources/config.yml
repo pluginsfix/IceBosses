@@ -1,0 +1,114 @@
+settings:
+  bossbar-radius: 48.0
+  auto-spawn-check-seconds: 10
+  top-damagers-limit: 3
+  prevent-nametag: true
+  prevent-sun-burn: true
+
+bosses:
+  frost_king:
+    display-name: "&#5CE1E6&lЛедяной Король"
+    entity-type: STRAY
+    max-health: 500.0
+    damage: 14.0
+    speed: 0.28
+    armor: 12.0
+    bossbar:
+      title: "&#5CE1E6&lЛедяной Король &8| &#FF5555❤ {hp}/{max_hp}"
+      color: BLUE
+      style: NOTCHED_10
+    spawn-interval-seconds: 1800
+    despawn-seconds: 600
+    announce-spawn: true
+    announce-death: true
+    equipment:
+      helmet: DIAMOND_HELMET
+      chestplate: DIAMOND_CHESTPLATE
+      leggings: DIAMOND_LEGGINGS
+      boots: DIAMOND_BOOTS
+      main-hand: DIAMOND_SWORD
+    abilities:
+      frost-nova:
+        enabled: true
+        cooldown-seconds: 12
+        radius: 7.0
+        damage: 6.0
+        slowness-seconds: 4
+      ice-spikes:
+        enabled: true
+        cooldown-seconds: 18
+        radius: 8.0
+        damage: 8.0
+        knockup: 0.75
+      summon-minions:
+        enabled: true
+        cooldown-seconds: 25
+        count: 2
+        entity-type: STRAY
+      frost-shield:
+        enabled: true
+        cooldown-seconds: 30
+        duration-seconds: 5
+    drops:
+      - material: DIAMOND
+        amount: 4
+        chance: 1.0
+      - material: BLUE_ICE
+        amount: 16
+        chance: 1.0
+      - material: NETHERITE_SCRAP
+        amount: 2
+        chance: 0.5
+    reward-commands:
+      - "give {player} experience_bottle 16"
+
+  ice_golem:
+    display-name: "&#7DF9FF&lЛедяной Голем"
+    entity-type: IRON_GOLEM
+    max-health: 800.0
+    damage: 18.0
+    speed: 0.24
+    armor: 16.0
+    bossbar:
+      title: "&#7DF9FF&lЛедяной Голем &8| &#FF5555❤ {hp}/{max_hp}"
+      color: WHITE
+      style: NOTCHED_20
+    spawn-interval-seconds: 2400
+    despawn-seconds: 600
+    announce-spawn: true
+    announce-death: true
+    equipment: {}
+    abilities:
+      frost-nova:
+        enabled: true
+        cooldown-seconds: 15
+        radius: 8.0
+        damage: 7.0
+        slowness-seconds: 5
+      ice-spikes:
+        enabled: true
+        cooldown-seconds: 20
+        radius: 9.0
+        damage: 10.0
+        knockup: 0.9
+      summon-minions:
+        enabled: false
+        cooldown-seconds: 30
+        count: 2
+        entity-type: STRAY
+      frost-shield:
+        enabled: true
+        cooldown-seconds: 25
+        duration-seconds: 6
+    drops:
+      - material: IRON_BLOCK
+        amount: 4
+        chance: 1.0
+      - material: PACKED_ICE
+        amount: 32
+        chance: 1.0
+      - material: TOTEM_OF_UNDYING
+        amount: 1
+        chance: 0.35
+    reward-commands:
+      - "give {player} experience_bottle 24"

@@ -1,0 +1,48 @@
+prefix: "&#5CE1E6&lIceBosses &8» &f"
+
+errors:
+  no-permission: "{prefix}&#FF5555У вас нет прав для выполнения этой команды."
+  player-only: "{prefix}&#FF5555Эту команду может использовать только игрок."
+  boss-not-found: "{prefix}&#FF5555Босс с ID &e{id} &#FF5555не найден."
+  spawn-not-found: "{prefix}&#FF5555Точка спавна с ID &e{id} &#FF5555не найдена."
+  world-not-loaded: "{prefix}&#FF5555Мир &e{world} &#FF5555не загружен."
+  invalid-usage: "{prefix}&#FF5555Неверное использование. Введите &e/icebosses help"
+
+commands:
+  reload: "{prefix}&#55FF55Конфигурация плагина успешно перезагружена."
+  spawn-success: "{prefix}&#55FF55Босс {boss} &#55FF55успешно призван."
+  setspawn-success: "{prefix}&#55FF55Точка спавна &e{spawn} &#55FF55для босса {boss} &#55FF55установлена."
+  delspawn-success: "{prefix}&#55FF55Точка спавна &e{spawn} &#55FF55удалена."
+  tp-success: "{prefix}&#55FF55Вы телепортированы к точке спавна &e{spawn}&f."
+  kill-success: "{prefix}&#55FF55Удалено активных боссов: &e{count}&f."
+  list-header: "&#5CE1E6&l━━━━━━━━━━ IceBosses ━━━━━━━━━━"
+  list-bosses-title: "&#7DF9FFДоступные боссы:"
+  list-boss-entry: " &8• &e{id} &7- {name} &8(&c{hp} HP&8)"
+  list-spawns-title: "&#7DF9FFТочки спавна:"
+  list-spawn-entry: " &8• &e{id} &7-> &b{boss} &8(&7{world}: {x}, {y}, {z}&8)"
+  list-empty: " &8• &7Список пуст"
+  list-footer: "&#5CE1E6&l━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+help:
+  - "&#5CE1E6&l━━━━━━━━━━ IceBosses ━━━━━━━━━━"
+  - " &b/ib spawn <bossId> [spawnId] &8- &7Призвать босса"
+  - " &b/ib setspawn <spawnId> <bossId> &8- &7Установить точку спавна"
+  - " &b/ib delspawn <spawnId> &8- &7Удалить точку спавна"
+  - " &b/ib list &8- &7Список боссов и точек спавна"
+  - " &b/ib kill <bossId|all> &8- &7Удалить активных боссов"
+  - " &b/ib tp <spawnId> &8- &7Телепорт к точке спавна"
+  - " &b/ib reload &8- &7Перезагрузить конфигурацию"
+  - "&#5CE1E6&l━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+broadcast:
+  boss-spawned: "{prefix}Босс {boss} &#FFFFFFпоявился в мире &b{world} &8(&7X: {x}, Y: {y}, Z: {z}&8)!"
+  boss-killed: "{prefix}Босс {boss} &#FFFFFFбыл повержен! Убийца: &e{killer}"
+  boss-top-header: "&#7DF9FFТоп по урону:"
+  boss-top-entry: " &e#{rank} &f{player} &8- &#FF5555{damage} урона"
+  boss-despawned: "{prefix}Босс {boss} &#AAAAAAисчез, так как время битвы истекло."
+
+abilities:
+  frost-nova: "{prefix}{boss} &#7DF9FFиспользует Ледяную Нову!"
+  ice-spikes: "{prefix}{boss} &#7DF9FFпризывает Ледяные Шипы!"
+  summon-minions: "{prefix}{boss} &#7DF9FFпризывает ледяных слуг!"
+  frost-shield: "{prefix}{boss} &#7DF9FFукрывается Ледяным Щитом!"
