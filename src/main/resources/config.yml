@@ -8,7 +8,7 @@ settings:
 bosses:
   frost_king:
     display-name: "&#5CE1E6&lЛедяной Король"
-    entity-type: STRAY
+    entity-type: POLAR_BEAR
     max-health: 500.0
     damage: 14.0
     speed: 0.28
@@ -44,7 +44,7 @@ bosses:
         enabled: true
         cooldown-seconds: 25
         count: 2
-        entity-type: STRAY
+        entity-type: POLAR_BEAR
       frost-shield:
         enabled: true
         cooldown-seconds: 30
@@ -95,7 +95,7 @@ bosses:
         enabled: false
         cooldown-seconds: 30
         count: 2
-        entity-type: STRAY
+        entity-type: POLAR_BEAR
       frost-shield:
         enabled: true
         cooldown-seconds: 25
