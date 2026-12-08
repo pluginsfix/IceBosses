@@ -11,7 +11,10 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityTransformEvent;
+import org.bukkit.event.entity.PlayerLeashEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.vehicle.VehicleEnterEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.Material;
 import pluginsfix.icebosses.config.ConfigManager;
@@ -56,6 +59,7 @@ public final class BossListener implements Listener {
             return;
         }
         event.getDrops().clear();
+        event.setDroppedExp(0);
         bossService.handleBossDeath(entity, entity.getKiller());
     }
 
@@ -79,6 +83,27 @@ public final class BossListener implements Listener {
         }
         ItemStack item = event.getPlayer().getInventory().getItem(event.getHand());
         if (item.getType() == Material.NAME_TAG) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onVehicleEnter(VehicleEnterEvent event) {
+        if (bossService.isBoss(event.getEntered())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onLeash(PlayerLeashEntityEvent event) {
+        if (bossService.isBoss(event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTransform(EntityTransformEvent event) {
+        if (bossService.isBoss(event.getEntity())) {
             event.setCancelled(true);
         }
     }

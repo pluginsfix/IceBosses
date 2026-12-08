@@ -44,6 +44,7 @@ public final class BossService {
 
     private final Map<UUID, ActiveBoss> activeBosses = new ConcurrentHashMap<>();
     private final Map<String, Long> lastSpawnByPoint = new ConcurrentHashMap<>();
+    private final Set<String> pendingSpawns = ConcurrentHashMap.newKeySet();
     private ScheduledTask autoSpawnTask;
 
     public BossService(JavaPlugin plugin, ConfigManager configManager, MessageService messages, AbilityService abilityService) {
@@ -80,18 +81,19 @@ public final class BossService {
     private void checkAutoSpawns() {
         long now = System.currentTimeMillis();
         for (SpawnPoint spawnPoint : configManager.getSpawnPoints().values()) {
+            String key = spawnPoint.id().toLowerCase();
             BossDefinition definition = configManager.getBoss(spawnPoint.bossId());
             if (definition == null) {
                 continue;
             }
-            if (hasActiveBossAt(spawnPoint.id())) {
+            if (pendingSpawns.contains(key) || hasActiveBossAt(spawnPoint.id())) {
                 continue;
             }
-            long lastSpawn = lastSpawnByPoint.getOrDefault(spawnPoint.id().toLowerCase(), 0L);
+            long lastSpawn = lastSpawnByPoint.getOrDefault(key, 0L);
             if (now - lastSpawn >= definition.spawnIntervalSeconds() * 1000L) {
                 Location location = spawnPoint.toLocation();
                 if (location != null) {
-                    lastSpawnByPoint.put(spawnPoint.id().toLowerCase(), now);
+                    lastSpawnByPoint.put(key, now);
                     spawnBoss(definition, location, spawnPoint);
                 }
             }
@@ -108,57 +110,83 @@ public final class BossService {
     }
 
     public void spawnBoss(BossDefinition definition, Location location, SpawnPoint spawnPoint) {
+        String spawnKey = spawnPoint != null ? spawnPoint.id().toLowerCase() : null;
+        if (spawnKey != null && !pendingSpawns.add(spawnKey)) {
+            return;
+        }
         Bukkit.getRegionScheduler().execute(plugin, location, () -> {
-            World world = location.getWorld();
-            if (world == null) {
-                return;
-            }
-            Entity entity = world.spawnEntity(location, definition.entityType(), org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM, spawned -> {
-                spawned.getPersistentDataContainer().set(bossKey, PersistentDataType.STRING, definition.id());
-            });
-            if (!(entity instanceof LivingEntity living) || !living.isValid()) {
-                if (entity.isValid()) {
-                    entity.remove();
+            try {
+                World world = location.getWorld();
+                if (world == null) {
+                    return;
                 }
-                plugin.getLogger().warning("Failed to spawn boss " + definition.id() + " at " + world.getName() + " (spawn cancelled or peaceful difficulty)");
-                return;
-            }
+                if (spawnPoint != null && hasExistingBossNearby(location)) {
+                    return;
+                }
+                Entity entity = world.spawnEntity(location, definition.entityType(), org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM, spawned -> {
+                    spawned.getPersistentDataContainer().set(bossKey, PersistentDataType.STRING, definition.id());
+                });
+                if (!(entity instanceof LivingEntity living) || !living.isValid()) {
+                    if (entity.isValid()) {
+                        entity.remove();
+                    }
+                    plugin.getLogger().warning("Failed to spawn boss " + definition.id() + " at " + world.getName() + " (spawn cancelled or peaceful difficulty)");
+                    return;
+                }
 
-            living.customName(messages.parse(definition.displayName()));
-            living.setCustomNameVisible(true);
-            living.setRemoveWhenFarAway(false);
-            living.setPersistent(true);
+                living.customName(messages.parse(definition.displayName()));
+                living.setCustomNameVisible(true);
+                living.setRemoveWhenFarAway(false);
+                living.setPersistent(true);
 
-            applyAttributes(living, definition);
-            applyEquipment(living, definition);
+                applyAttributes(living, definition);
+                applyEquipment(living, definition);
 
-            BossBar bossBar = BossBar.bossBar(
-                    formatBossBarTitle(definition, definition.maxHealth()),
-                    1.0f,
-                    definition.bossBarColor(),
-                    definition.bossBarOverlay()
-            );
+                BossBar bossBar = BossBar.bossBar(
+                        formatBossBarTitle(definition, definition.maxHealth()),
+                        1.0f,
+                        definition.bossBarColor(),
+                        definition.bossBarOverlay()
+                );
 
-            ActiveBoss activeBoss = new ActiveBoss(living.getUniqueId(), definition, spawnPoint, bossBar, System.currentTimeMillis());
-            activeBosses.put(living.getUniqueId(), activeBoss);
-            updateBossBar(living, activeBoss);
+                ActiveBoss activeBoss = new ActiveBoss(living.getUniqueId(), definition, spawnPoint, bossBar, System.currentTimeMillis());
+                activeBosses.put(living.getUniqueId(), activeBoss);
+                updateBossBar(living, activeBoss);
 
-            if (spawnPoint != null) {
-                lastSpawnByPoint.put(spawnPoint.id().toLowerCase(), System.currentTimeMillis());
-            }
+                if (spawnKey != null) {
+                    lastSpawnByPoint.put(spawnKey, System.currentTimeMillis());
+                }
 
-            living.getScheduler().runAtFixedRate(plugin, task -> tickBoss(living, activeBoss, task), null, 20L, 20L);
+                living.getScheduler().runAtFixedRate(plugin, task -> tickBoss(living, activeBoss, task), null, 20L, 20L);
 
-            if (definition.announceSpawn()) {
-                messages.broadcast("broadcast.boss-spawned", Map.of(
-                        "boss", definition.displayName(),
-                        "world", world.getName(),
-                        "x", String.valueOf(location.getBlockX()),
-                        "y", String.valueOf(location.getBlockY()),
-                        "z", String.valueOf(location.getBlockZ())
-                ));
+                if (definition.announceSpawn()) {
+                    messages.broadcast("broadcast.boss-spawned", Map.of(
+                            "boss", definition.displayName(),
+                            "world", world.getName(),
+                            "x", String.valueOf(location.getBlockX()),
+                            "y", String.valueOf(location.getBlockY()),
+                            "z", String.valueOf(location.getBlockZ())
+                    ));
+                }
+            } finally {
+                if (spawnKey != null) {
+                    pendingSpawns.remove(spawnKey);
+                }
             }
         });
+    }
+
+    private boolean hasExistingBossNearby(Location location) {
+        World world = location.getWorld();
+        if (world == null) {
+            return false;
+        }
+        for (Entity nearby : world.getNearbyEntities(location, 48.0, 48.0, 48.0)) {
+            if (isBoss(nearby) && nearby.isValid() && !nearby.isDead()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void tickBoss(LivingEntity living, ActiveBoss activeBoss, ScheduledTask task) {
@@ -174,6 +202,9 @@ public final class BossService {
         if (def.despawnSeconds() > 0 && elapsedSeconds >= def.despawnSeconds()) {
             activeBosses.remove(living.getUniqueId());
             clearBossBar(activeBoss.getBossBar());
+            if (activeBoss.getSpawnPoint() != null) {
+                lastSpawnByPoint.put(activeBoss.getSpawnPoint().id().toLowerCase(), System.currentTimeMillis());
+            }
             living.remove();
             task.cancel();
             messages.broadcast("broadcast.boss-despawned", Map.of("boss", def.displayName()));
@@ -213,6 +244,9 @@ public final class BossService {
             return;
         }
         clearBossBar(activeBoss.getBossBar());
+        if (activeBoss.getSpawnPoint() != null) {
+            lastSpawnByPoint.put(activeBoss.getSpawnPoint().id().toLowerCase(), System.currentTimeMillis());
+        }
 
         BossDefinition def = activeBoss.getDefinition();
         Location deathLoc = entity.getLocation();
