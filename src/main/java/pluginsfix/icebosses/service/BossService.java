@@ -113,13 +113,17 @@ public final class BossService {
             if (world == null) {
                 return;
             }
-            Entity entity = world.spawnEntity(location, definition.entityType());
-            if (!(entity instanceof LivingEntity living)) {
-                entity.remove();
+            Entity entity = world.spawnEntity(location, definition.entityType(), org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM, spawned -> {
+                spawned.getPersistentDataContainer().set(bossKey, PersistentDataType.STRING, definition.id());
+            });
+            if (!(entity instanceof LivingEntity living) || !living.isValid()) {
+                if (entity.isValid()) {
+                    entity.remove();
+                }
+                plugin.getLogger().warning("Failed to spawn boss " + definition.id() + " at " + world.getName() + " (spawn cancelled or peaceful difficulty)");
                 return;
             }
 
-            living.getPersistentDataContainer().set(bossKey, PersistentDataType.STRING, definition.id());
             living.customName(messages.parse(definition.displayName()));
             living.setCustomNameVisible(true);
             living.setRemoveWhenFarAway(false);
@@ -137,6 +141,7 @@ public final class BossService {
 
             ActiveBoss activeBoss = new ActiveBoss(living.getUniqueId(), definition, spawnPoint, bossBar, System.currentTimeMillis());
             activeBosses.put(living.getUniqueId(), activeBoss);
+            updateBossBar(living, activeBoss);
 
             if (spawnPoint != null) {
                 lastSpawnByPoint.put(spawnPoint.id().toLowerCase(), System.currentTimeMillis());

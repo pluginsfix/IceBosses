@@ -7,6 +7,7 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -24,6 +25,13 @@ public final class BossListener implements Listener {
     public BossListener(ConfigManager configManager, BossService bossService) {
         this.configManager = configManager;
         this.bossService = bossService;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onBossSpawn(CreatureSpawnEvent event) {
+        if (bossService.isBoss(event.getEntity())) {
+            event.setCancelled(false);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
